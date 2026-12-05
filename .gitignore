@@ -1,5 +1,13 @@
 payload.bin
 extract/
+patched*.bin
+patches*.json
+*.i64
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
 .venv/
 __pycache__/
 *.pyc
