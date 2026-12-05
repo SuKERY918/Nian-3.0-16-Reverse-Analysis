@@ -180,14 +180,23 @@ br   xT           →  b       T_false
 - 同一块两条 `br` 复用寄存器时，只补「`add` 在当前块内且中间无重写目标寄存器」的站点；
 - 动态轨迹补齐的站点（unicorn 40 次随机 trial 收集的 346 个站点）只做单目标补丁：目标等于 `br+4` 就写 `NOP`，否则写 `b 目标`。
 
-`sub_310424` 一个函数补丁 **1,848 处**；全样本 61 个函数补丁 **6,225 处**。补丁后再交给 IDA：
+`add` 与 `br` 之间可能夹着有用的指令（最常见的是续拼常量，例如 `0x31dd04` 的 `movk x14,#0xe319,lsl#48`，夹在 `0x31dd00 add x11,x11,x26` 与 `0x31dd08 br x11` 之间）。默认策略允许补这类站点：把 `add` 改写成 `b.cond` 后，条件为真时中间指令被跳过，CFG 恢复完整，但**寄存器值与原始运行不同**——实测 `sub_310424` 因此在 `0x31ddf0` 用 `x14` 作索引时丢了高 16 位，读越界。这类补丁只适合喂给 IDA 看结构，不能当作行为等价的二进制使用。
+
+因此工具给两个产物：
+
+- `patched_all.bin`（默认）：全部可解析站点都补，`sub_310424` **1,848 处**、全样本 **6,225 处**，用于 IDA 恢复 CFG；
+- `patched_eq.bin`（`--strict`）：只补 `add` 紧邻 `br` 的站点，条件为真时仅跳过 `br` 本身，**行为等价**，全样本 **5,804 处**（`sub_310424` 1,801 处）。
+
+`--strict` 版与原始样本做了 20 次随机 trial 的「基本块首领序列」比对，**0 次不一致**；默认版不做这个保证。
+
+补丁后再交给 IDA：
 
 | 函数 | 原伪代码 | 补丁后 |
 | --- | --- | --- |
 | `sub_310424` | 15 行（仅 `BR X8`） | **761 行**完整函数体 |
 | `sub_346098` | 分发桩 | **332 行** |
 
-补丁二进制另存为 `patched_all.bin`，原始样本不做任何修改。
+补丁二进制另存为 `patched_all.bin`，原始样本不做任何修改；`--strict` 写出 `patched_eq.bin`（5,804 处，行为等价，用于动态验证）。
 
 ---
 
@@ -203,11 +212,16 @@ python tools/ollvm.py --bin payload.bin --func 0x310424:0x32d594 \
 python tools/ollvm.py --bin payload.bin --fdes extract/funcs.tsv \
     --dyn extract/dyn_targets.json --patched patched_all.bin \
     --json extract/batch.json
+
+# 只补 add 紧邻 br 的站点，得到行为等价、可用于动态验证的二进制
+python tools/ollvm.py --bin payload.bin --fdes extract/funcs.tsv \
+    --dyn extract/dyn_targets.json --strict --patched patched_eq.bin \
+    --patch-json extract/patches_eq.json
 ```
 
 输出：解析成功数、双路/单路、可达指令/可达 `br`、基址与 delta 组合；`--patched` 写出补丁二进制，`--patch-json` 记录每一处补丁（`br`、`add`、`cond`、`t`、`f`、两个 32 位编码）。
 
-动态目标由 `extract/dyn2.py` 生成（unicorn 映射全部 PT_LOAD + 栈 + 假设备区，随机填充参数，40 次 trial，记录 `br` 站点与实际目标），`extract/check.py` 做静态/动态比对，`extract/verify3.py` 用「基本块首领序列」比对补丁前后轨迹。
+动态目标由 `extract/dyn2.py` 生成（unicorn 映射全部 PT_LOAD + 栈 + 假设备区，随机填充参数，40 次 trial，记录 `br` 站点与实际目标），`extract/check.py` 做静态/动态比对；`extract/verify4.py` 用「基本块首领序列」比对原始样本与 `--strict` 补丁二进制（20 次随机 trial，0 次不一致）。
 
 ---
 
@@ -218,12 +232,13 @@ python tools/ollvm.py --bin payload.bin --fdes extract/funcs.tsv \
 | 含 `br` 的函数 | 245 |
 | 命中分发表模板的函数 | 61 |
 | 解析成功的分发点 | 6,086 |
-| 补丁总数 | 6,225 |
-| 补丁后可达 `br` 归零的函数 | 10 |
+| 补丁总数（默认/IDA 版） | 6,225 |
+| 补丁总数（`--strict` 等价版） | 5,804 |
+| 补丁后可达 `br` 归零的函数（默认版） | 10 |
 
 其余 184 个含 `br` 的函数是**导入跳板/尾调用桩**（典型形态 `ldr x9,[x19]` + `add x0,x9,x21` + `br x1`，集中在 `0xCE0EC` 一带），不属于控制流平坦化。
 
-补丁后仍有可达 `br` 的函数（`extract/reach.py` 实测）：
+补丁后仍有可达 `br` 的函数（默认 IDA 版，共 51 个，下表按数量降序取前 12；`extract/reach.py` 实测）：
 
 | 函数 | 可达 `br` | 函数 | 可达 `br` |
 | --- | --- | --- | --- |
@@ -244,6 +259,8 @@ python tools/ollvm.py --bin payload.bin --fdes extract/funcs.tsv \
 ```
 
 第二类是**跳转表本身在 `.bss`、由初始化代码运行期填充**：`csel`/`ldr [x11,xI]`/`add x24`/`br x10` 形态完全标准，但 `x11` 是从数据段读出的 `0x2254ED0` 一类 `.bss` 地址——该区在文件里没有内容（在 `p_filesz` 之外），读不到表项，工具按失败处理——典型如 `sub_307E1C`（55 处）、`sub_30C9E4`（39 处）。这两类都不是解码错误，静态无法给出唯一目标，工具按「只补可验证的双路」原则跳过；Hex-Rays 会保留为 `__asm { BR Xn }`，不影响其余部分的还原。
+
+注：上表是默认（IDA）版的数字。`--strict` 版对 `add` 与 `br` 不相邻的站点一律不补，可达性遍历会在这些残留 `br` 处停下，所以 61 个函数都不是「可达 `br` 归零」，`sub_310424` 的可达 `br` 为 12、可达指令 4,254——这个差异来自遍历口径，不是代码规模变化。
 
 ---
 
@@ -269,7 +286,7 @@ python tools/ollvm.py --bin payload.bin --fdes extract/funcs.tsv \
 | --- | --- |
 | 运行期基址分发 | 18 处 `br` 的基址来自 `ldr w12,[x8,x27]`，静态不可定；需动态跟踪才能补 |
 | 动态覆盖有限 | 40 次随机 trial 全部以野指针读/写结束（`err8/err6`），只覆盖 346 个站点，真实路径可能更长 |
-| 补丁等价性 | 用「基本块首领序列」抽样验证，未做逐指令形式化证明；单路动态补丁按「本次 trial 实际目标」写死，多输入下可能失真 |
+| 补丁等价性 | `--strict` 版对 20 次随机 trial 比对「基本块首领序列」0 次不一致，但仍是抽样、非形式化证明；默认版会跳过 `add` 与 `br` 之间的指令（如续拼常量的 `movk`），**不保证行为等价**，只用于 IDA 结构恢复 |
 | 表规模 | 每个函数的表基址/delta 都不同，必须逐函数跑，不能跨函数复用常量 |
 | `sub_DF9F0` | 该 61 KB 函数**没有** `br` 指令，其无法整体反编译与本章的平坦化无关（另有原因，见 14.7） |
 

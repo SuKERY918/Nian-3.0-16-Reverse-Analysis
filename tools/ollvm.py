@@ -601,7 +601,7 @@ def build_cfg(fn, sites):
     return seen, order, succ_of
 
 
-def patch(fn, binf, sites, dry=False):
+def patch(fn, binf, sites, dry=False, strict=False):
     """把可解析的两路分发改写成 b.cond + b。返回补丁列表。"""
     out = []
     for va, r in sorted(sites.items()):
@@ -612,6 +612,8 @@ def patch(fn, binf, sites, dry=False):
         if r['add'] is None:
             continue
         if not (fn.block_start(va) <= r['add'] < va):
+            continue
+        if strict and r['add'] + 4 != va:
             continue
         tname = fn.md.reg_name(fn.ins_at(va).operands[0].reg)
         bad = False
@@ -686,15 +688,16 @@ def has_br(binf, start, end):
     return False
 
 
-def batch(binf, fdes, dyn=None):
+def batch(binf, fdes, dyn=None, strict=False):
     rows = []
+    all_p = []
     tot_sites = tot_patch = 0
     for s, e in fdes:
         if not has_br(binf, s, e):
             continue
         fn = Func(binf, s, e)
         sites = Resolver(fn).scan()
-        out = patch(fn, binf, sites) if sites else []
+        out = patch(fn, binf, sites, strict=strict) if sites else []
         done = {p['br'] for p in out}
         if dyn:
             sub = {k: v for k, v in dyn.items() if s <= k < e}
@@ -702,9 +705,10 @@ def batch(binf, fdes, dyn=None):
                 out.extend(patch_dyn(fn, binf, sub, done))
         tot_sites += len(sites)
         tot_patch += len(out)
+        all_p.extend(out)
         rows.append(dict(start=s, end=e, sites=len(sites), patched=len(out)))
         print('%x-%x 站点 %d 补丁 %d' % (s, e, len(sites), len(out)))
-    return rows, tot_sites, tot_patch
+    return rows, tot_sites, tot_patch, all_p
 
 
 def main():
@@ -717,6 +721,7 @@ def main():
     ap.add_argument('--patched', help='输出打过补丁的二进制')
     ap.add_argument('--patch-json')
     ap.add_argument('--dyn', help='动态目标 JSON（br 地址→目标列表）')
+    ap.add_argument('--strict', action='store_true', help='只补 add 与 br 相邻的站点，保证补丁前后行为等价')
     ap.add_argument('--quiet', action='store_true')
     args = ap.parse_args()
     binf = Bin(args.bin)
@@ -729,13 +734,16 @@ def main():
         dyn = None
         if args.dyn:
             dyn = {int(k): v for k, v in json.load(open(args.dyn)).items()}
-        rows, tot_sites, tot_patch = batch(binf, fdes, dyn)
+        rows, tot_sites, tot_patch, patches = batch(binf, fdes, dyn, args.strict)
         if args.patched:
             binf.save(args.patched)
         print('函数 %d  站点 %d  补丁 %d' % (len(rows), tot_sites, tot_patch))
         if args.json:
             json.dump([{k: (hex(v) if isinstance(v, int) else v) for k, v in r.items()} for r in rows],
                       open(args.json, 'w'), indent=1)
+        if args.patch_json:
+            json.dump([{k: (hex(v) if isinstance(v, int) else v) for k, v in p.items()} for p in patches],
+                      open(args.patch_json, 'w'), indent=1)
         return
     s, e = [int(x, 16) for x in args.func.split(':')]
     fn = Func(binf, s, e)
@@ -777,7 +785,7 @@ def main():
             fp.write('}\n')
 
     if args.patched:
-        out = patch(fn, binf, sites)
+        out = patch(fn, binf, sites, strict=args.strict)
         done = {p['br'] for p in out}
         if args.dyn:
             raw = json.load(open(args.dyn))
