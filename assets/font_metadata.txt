@@ -1,0 +1,75 @@
+内嵌字体元数据（从 payload.bin 偏移 0x1360A68 解析）
+sfntVersion: 0x00010000   numTables: 14
+
+tag        offset     length   checksum
+OS/2          360         96 0x34705E38
+VDMX        88648       1504 0x6F4F76CA
+cmap        90152       2202 0x446AC791
+gasp     11154876         16 0x001F0009
+glyf       180552   10752252 0xA3CA38FD
+head          236         54 0x193F06F2
+hhea          292         36 0x07EC58C1
+hmtx          456      88192 0x8116A895
+loca        92356      88196 0xBA1A9490
+maxp          328         32 0x565D02EC
+name     10932804       3407 0xFDB3A86E
+post     10936212     218663 0x2F8845F6
+vhea     11154892         36 0x05F84795
+vmtx     11154928      80034 0x09EC04BC
+
+name table: format=0 count=49 stringOffset=594
+  [0] platform=1 enc=0 lang=0x0000 nameID=0(copyright): Copyright(c) 2023 HanMeiHutong (XiaMen) Technology Co.Ltd. ,All rights reserved.
+  [1] platform=1 enc=0 lang=0x0000 nameID=1(family): AaMINIXKA (Non-Commercial Use)
+  [2] platform=1 enc=0 lang=0x0000 nameID=2(subfamily): Regular
+  [3] platform=1 enc=0 lang=0x0000 nameID=3(unique): 1.000;Aa;AaMINIXKA (Non-Commercial Use);2023
+  [4] platform=1 enc=0 lang=0x0000 nameID=4(full): AaMINIXKA (Non-Commercial Use)
+  [5] platform=1 enc=0 lang=0x0000 nameID=5(version): Version 1.000
+  [6] platform=1 enc=0 lang=0x0000 nameID=6(ps): AaMINIXKANon-CommercialUse
+  [7] platform=1 enc=0 lang=0x0000 nameID=7(trademark): AaMINIXKA (Non-Commercial Use) is either a registered trademark or a trademark of HanMeiHuTong Corporation in the Chinese Republic and/or other countries.
+  [8] platform=1 enc=0 lang=0x0000 nameID=8(manufacturer): HanMeiHutong (XiaMen) Technology Co.Ltd.
+  [9] platform=1 enc=0 lang=0x0000 nameID=9(designer): Aa
+  [10] platform=1 enc=0 lang=0x0000 nameID=10(description): AaMINIXKA (Non-Commercial Use) is a fantastic font with excellent features designed for user interfaces and electronic communications.
+  [11] platform=1 enc=0 lang=0x0000 nameID=11(vendorURL): http://www.zitiguanjia.com
+  [12] platform=1 enc=0 lang=0x0000 nameID=12(designerURL): http://www.zitiguanjia.com
+  [13] platform=1 enc=0 lang=0x0000 nameID=13(license): Copyright(c) 2023 HanMeiHutong (XiaMen) Technology Co.Ltd..
+  [14] platform=1 enc=0 lang=0x0000 nameID=18(?): AaMINIXKA (Non-Commercial Use)
+  [15] platform=1 enc=25 lang=0x0021 nameID=1(family): AaminiÐ¡¿É°® (·ÇÉÌÒµÊ¹ÓÃ)
+  [16] platform=1 enc=25 lang=0x0021 nameID=2(subfamily): ³£¹æ
+  [17] platform=1 enc=25 lang=0x0021 nameID=3(unique): 1.000;Aa;AaMINIXKA (Non-Commercial Use);2023
+  [18] platform=1 enc=25 lang=0x0021 nameID=4(full): AaminiÐ¡¿É°® (·ÇÉÌÒµÊ¹ÓÃ)
+  [19] platform=1 enc=25 lang=0x0021 nameID=5(version): Version 1.000
+  [20] platform=1 enc=25 lang=0x0021 nameID=6(ps): AaMINIXKA(Non-CommercialUse)
+  [21] platform=1 enc=25 lang=0x0021 nameID=8(manufacturer): º²ÃÀ»¥Í¨£¨ÏÃÃÅ£©¿Æ¼¼ÓÐÏÞ¹«Ë¾
+  [22] platform=1 enc=25 lang=0x0021 nameID=11(vendorURL): http://www.zitiguanjia.com
+  [23] platform=1 enc=25 lang=0x0021 nameID=12(designerURL): http://www.zitiguanjia.com
+  [24] platform=1 enc=25 lang=0x0021 nameID=13(license): Copyright(c) 2023 HanMeiHutong (XiaMen) Technology Co.Ltd..
+  [25] platform=3 enc=1 lang=0x0409 nameID=0(copyright): Copyright(c) 2023 HanMeiHutong (XiaMen) Technology Co.Ltd. ,All rights reserved.
+  [26] platform=3 enc=1 lang=0x0409 nameID=1(family): AaMINIXKA (Non-Commercial Use)
+  [27] platform=3 enc=1 lang=0x0409 nameID=2(subfamily): Regular
+  [28] platform=3 enc=1 lang=0x0409 nameID=3(unique): 1.000;Aa;AaMINIXKA (Non-Commercial Use);2023
+  [29] platform=3 enc=1 lang=0x0409 nameID=4(full): AaMINIXKA (Non-Commercial Use)
+  [30] platform=3 enc=1 lang=0x0409 nameID=5(version): Version 1.000
+  [31] platform=3 enc=1 lang=0x0409 nameID=6(ps): AaMINIXKANon-CommercialUse
+  [32] platform=3 enc=1 lang=0x0409 nameID=7(trademark): AaMINIXKA (Non-Commercial Use) is either a registered trademark or a trademark of HanMeiHuTong Corporation in the Chinese Republic and/or other countries.
+  [33] platform=3 enc=1 lang=0x0409 nameID=8(manufacturer): HanMeiHutong (XiaMen) Technology Co.Ltd.
+  [34] platform=3 enc=1 lang=0x0409 nameID=9(designer): Aa
+  [35] platform=3 enc=1 lang=0x0409 nameID=10(description): AaMINIXKA (Non-Commercial Use) is a fantastic font with excellent features designed for user interfaces and electronic communications.
+  [36] platform=3 enc=1 lang=0x0409 nameID=11(vendorURL): http://www.zitiguanjia.com
+  [37] platform=3 enc=1 lang=0x0409 nameID=12(designerURL): http://www.zitiguanjia.com
+  [38] platform=3 enc=1 lang=0x0409 nameID=13(license): Copyright(c) 2023 HanMeiHutong (XiaMen) Technology Co.Ltd..
+  [39] platform=3 enc=1 lang=0x0804 nameID=1(family): Aamini小可爱 (非商业使用)
+  [40] platform=3 enc=1 lang=0x0804 nameID=2(subfamily): 常规
+  [41] platform=3 enc=1 lang=0x0804 nameID=3(unique): 1.000;Aa;AaMINIXKA (Non-Commercial Use);2023
+  [42] platform=3 enc=1 lang=0x0804 nameID=4(full): Aamini小可爱 (非商业使用)
+  [43] platform=3 enc=1 lang=0x0804 nameID=5(version): Version 1.000
+  [44] platform=3 enc=1 lang=0x0804 nameID=6(ps): AaMINIXKA(Non-CommercialUse)
+  [45] platform=3 enc=1 lang=0x0804 nameID=8(manufacturer): 翰美互通（厦门）科技有限公司
+  [46] platform=3 enc=1 lang=0x0804 nameID=11(vendorURL): http://www.zitiguanjia.com
+  [47] platform=3 enc=1 lang=0x0804 nameID=12(designerURL): http://www.zitiguanjia.com
+  [48] platform=3 enc=1 lang=0x0804 nameID=13(license): Copyright(c) 2023 HanMeiHutong (XiaMen) Technology Co.Ltd..
+
+head: version=0x00010000 unitsPerEm=1000 indexToLocFormat=1
+maxp: numGlyphs=22048
+OS/2: fsType=8 (0=可嵌入, 2=禁止嵌入, 4=预览打印, 8=可编辑嵌入)
+
+字体总范围: 0x1360A68 - 0x1E178FA (11234962 字节)

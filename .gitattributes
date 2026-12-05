@@ -1,0 +1,4 @@
+*.zip binary
+*.png binary
+*.gif binary
+samples/*.sh binary
