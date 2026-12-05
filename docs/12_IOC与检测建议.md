@@ -28,6 +28,9 @@
 | IPv4 | `8.162.15.65` | 心跳 `heart.php`、共享配置 `getpz.php`/`delpz.php` |
 | IPv4 | `43.154.254.144` | 视角共享 WebSocket `/ws` |
 | 域名 | `wy.llua.cn` | 解密所得，推测鉴权后台 |
+| 域名 | `qlogo.cn` / `wx.qlogo.cn` / `thirdqq.qlogo.cn` | QQ 头像获取（三级回退） |
+| HTTP 特征 | `app=63134` + `api/?id=ini` / `api/?id=notice` | 初始化 / 公告接口 |
+| 凭据 | `ak_9f334eb33f3e32` / `sk_2c1fd2f46bf5aa` | 硬编码对象存储凭据对（见 [15](15_字符串解密全集.md)） |
 | URL 短链 | `https://qm.qq.com/q/ISBMulDnau` | QQ 群引流 |
 | 社交 | TG `@Mo_Nian_Li`、`@MoNian_z`；QQ 群 `678692136`、`1053677812` | 分发渠道 |
 | HTTP 特征 | `POST /heart.php` + `client_id=` + `User-Agent: Mozilla/4.0(compatible)` | 心跳 |
@@ -46,6 +49,8 @@
 | `/data/adb/MoNian/DEV_<驱动>_KEY` | 驱动密钥 |
 | `/data/adb/MoNian/KERN_<驱动>_FALLBACK` | 驱动回退配置 |
 | `/data/adb/MoNian/` 下 6 字符字符设备 | Dev/RT_dev 驱动节点 |
+| `/data/adb/MoNian/王牌配置/debug` | 调试配置 |
+| `/data/user/0/com.tencent.mobileqq/qstore/` | 读取 QQ 头像缓存（`-<QQ号>_97.jpg`） |
 | `/dev/asheme/` | 诱饵路径（只出现在分类器中） |
 | `/dev/uinput` | 被用于触摸注入（正常系统也会用，需结合设备名特征） |
 | `/sdcard/Pictures/N.png` | 外挂截图产物 |
@@ -68,6 +73,9 @@
 5. 向 `/dev/uinput` 写入 `ABS_MT_*` 事件，且设备名为随机串。
 6. 对同一目标进程做跨进程 `ioctl` 读写（驱动侧特征）。
 7. 监听 localhost 随机端口，首包为 `SKUI K <32hex>`。
+8. `popen("/system/bin/curl", …)` 下载头像，stdout 以 `__BHD__` 分隔出 body。
+9. 请求 `api/?id=notice` 比较 `version`，低于阈值时弹 `[!] 版本过期` 并引流到频道。
+10. 读取 `/data/adb/MoNian/` 下的密钥文件，缺失时打印 `[!] No found Key`。
 8. 启动 5 秒内退出（落地自删）的短命进程。
 
 ## 12.5 YARA 规则（脚本 + ELF）
