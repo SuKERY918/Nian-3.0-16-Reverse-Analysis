@@ -9,7 +9,7 @@ ELF_SHA256 = "2ac50f042f082f66cd2bb6fae7ee8f10e4d531575f8746f8d9f9ea0c5a95fcee"
 
 def main():
     src = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "samples/Nian_3.0-16.sh")
-    dst = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "extract/payload.bin")
+    dst = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "payload.bin")
     raw = src.read_bytes()
     nl = raw.find(b"\n")
     nl2 = raw.find(b"\n", nl + 1)

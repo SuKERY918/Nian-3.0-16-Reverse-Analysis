@@ -1,4 +1,4 @@
-import struct, sys, json
+import struct, sys, json, os
 
 d = open('payload.bin', 'rb').read()
 
@@ -32,6 +32,7 @@ print('fde_count', cnt, 'eh_frame_ptr', hex(eh_frame_ptr), 'ver', ver, 'enc', he
 funcs.sort()
 bad = [f for f in funcs if f[0] + f[1] > 0x3e1698 or f[1] == 0]
 print('bad', len(bad), bad[:5])
+os.makedirs('extract', exist_ok=True)
 with open('extract/funcs.tsv', 'w') as f:
     for s, r, fde in funcs:
         f.write('%x\t%x\t%x\n' % (s, s+r, fde))
