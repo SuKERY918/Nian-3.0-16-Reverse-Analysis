@@ -28,6 +28,11 @@
 | `make_assets.py` | `python make_assets.py payload.bin` | 生成头像/图标拼图与 GIF 样本 |
 | `parsecjkfont.py` | `python parsecjkfont.py payload.bin` | 早期字体探测（保留作过程记录） |
 | `kw.py` / `kws.py` | `python kw.py extract/strings_all.tsv` | 关键字统计 |
+| `strindex.py` | `python strindex.py payload.bin` | 全 `.text` 扫 `ADRP+ADD` 字符串引用（`add` 同寄存器延续、其他指令写该寄存器即失效）→ `extract/strindex.{json,tsv}`，874 串 / 130 函数 |
+| `tracefn.py` | `python tracefn.py 0xDF9F0 [end] [-o out.txt]` | 按地址顺序打印函数内 `bl/blr/str/strp` 与字符串字面量（含中文），用于还原文案与调用流 |
+| `pchains.py` | `python pchains.py extract/hr/df9f0.c extract/hr/df9f0_chains.txt` | 从伪代码正则还原 `*[il2cpp_bss+0x... +0x...]` 形式的指针链 |
+| `hr_dump.py` | `HR_DUMP_ARGS="outdir 0xDF9F0,0xF66F0" idat64 -A -S tools/hr_dump.py payload.bin` | 无头 Hex-Rays 批量导伪代码（`<addr>.c` + `index.tsv`），绕过 MCP/GUI 的等待超时 |
+| `skel.py` | `python skel.py extract/hr/f1e64.c` | 按字符串字面量给伪代码分段并列段内调用序列（中文不可见时无效，仅辅助） |
 | `build_repo.py` | `python build_repo.py` | 把 `docs/`、`assets/`、`tools/` 组装成发布仓库 |
 
 ## 约定
