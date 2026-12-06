@@ -46,6 +46,7 @@
 | `/data/adb/MoNian/` | 总目录 |
 | `/data/adb/MoNian/km` | 卡密缓存（也是"后台启动"标志） |
 | `/data/adb/MoNian/配置/` | 40+ 配置文件（选项、英雄配置、驱动、IP…） |
+| `/data/adb/MoNian/配置/选项` | 固定 24 行 `键=%d`，键名独有：`wsy_地图`、`sy_方框技能`、`解控1..3`、`顶上技能`（见 [09.3](09_UI与配置体系.md)）|
 | `/data/adb/MoNian/DEV_<驱动>_KEY` | 驱动密钥 |
 | `/data/adb/MoNian/KERN_<驱动>_FALLBACK` | 驱动回退配置 |
 | `/data/adb/MoNian/` 下 6 字符字符设备 | Dev/RT_dev 驱动节点 |
@@ -76,7 +77,8 @@
 8. `popen("/system/bin/curl", …)` 下载头像，stdout 以 `__BHD__` 分隔出 body。
 9. 请求 `api/?id=notice` 比较 `version`，低于阈值时弹 `[!] 版本过期` 并引流到频道。
 10. 读取 `/data/adb/MoNian/` 下的密钥文件，缺失时打印 `[!] No found Key`。
-8. 启动 5 秒内退出（落地自删）的短命进程。
+11. 启动 5 秒内退出（落地自删）的短命进程。
+12. 进程启动时 `fopen("/data/adb/MoNian/配置/选项")` 并连续 24 次 `fscanf`；任一开关变化后立即整文件重写（`fopen(...,"w")` + 24 次 `fprintf`），频率与点击同步——可作为强指纹。
 
 ## 12.5 YARA 规则（脚本 + ELF）
 
@@ -112,8 +114,10 @@ rule Nian_Native_Overlay
         $font    = "AaMINIXKA" ascii
         $imgui   = "Dear ImGui 1.92.0" ascii
         $ollvm   = "Obfuscator-LLVM" ascii
+        $opt1    = "wsy_地图=%d" utf8
+        $opt2    = "sy_方框技能=%d" utf8
     condition:
-        uint32(0) == 0x464C457F and $sock and $layer and 4 of ($cfg, $drv1, $drv2, $game, $imgui, $ollvm)
+        uint32(0) == 0x464C457F and $sock and $layer and 4 of ($cfg, $drv1, $drv2, $game, $imgui, $ollvm, $opt1, $opt2)
 }
 ```
 
